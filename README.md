@@ -1,36 +1,116 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Manufacturing AI Assistant
+
+Aplikasi chatbot AI untuk analisis data produksi manufaktur yang fokus pada predictive maintenance dan quality control. Dibangun menggunakan Next.js, TypeScript, dan Tailwind CSS dengan kemampuan RAG (Retrieval-Augmented Generation) untuk memberikan insights berbasis data produksi real-time.
+
+## Fitur Utama
+
+### Predictive Maintenance
+Sistem analisis prediktif yang membantu menjadwalkan maintenance optimal berdasarkan data sensor seperti vibration level, temperature, dan historical maintenance records. Dapat memprediksi potential failure dan memberikan rekomendasi action plan.
+
+### Quality Control Analytics  
+Monitoring defect rate secara real-time dengan analisis root cause untuk common defects. Sistem ini membantu identify pattern dalam quality issues dan memberikan suggestion untuk improvement.
+
+### Production Optimization
+Dashboard analytics untuk monitoring production output, efficiency metrics, dan bottleneck identification. Membantu optimize throughput dan reduce downtime.
+
+### Anomaly Detection
+Deteksi dini untuk anomali dalam production line menggunakan pattern recognition. Sistem dapat identify deviasi dari normal operating parameters sebelum terjadi critical failure.
+
+## Tech Stack
+
+- **Frontend**: Next.js 14, TypeScript, Tailwind CSS
+- **Backend**: Next.js API Routes
+- **AI/ML**: LangChain integration ready, OpenAI API compatible
+- **Deployment**: Vercel/Railway ready
 
 ## Getting Started
 
-First, run the development server:
+### Prerequisites
+- Node.js 18+
+- npm atau yarn
 
+### Installation
+
+Clone repository:
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+git clone https://github.com/nabiilNajm26/manufacturing-ai-assistant.git
+cd manufacturing-ai-assistant
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Install dependencies:
+```bash
+npm install
+```
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Run development server:
+```bash
+npm run dev
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Buka browser dan akses http://localhost:3000
 
-## Learn More
+### Build untuk Production
 
-To learn more about Next.js, take a look at the following resources:
+```bash
+npm run build
+npm start
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Arsitektur Sistem
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Aplikasi menggunakan arsitektur modular dengan separation antara UI components, business logic, dan data processing:
 
-## Deploy on Vercel
+- **Chat Interface**: Real-time messaging dengan typing indicators
+- **API Layer**: RESTful endpoints untuk chat processing
+- **Data Processing**: Manufacturing data simulation dengan real metrics
+- **RAG Pipeline**: Ready untuk integration dengan vector database dan LLM
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Use Cases
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+### Manufacturing Line Monitoring
+Monitoring dua production line (A dan B) dengan metrics:
+- Output rate (units/hour)
+- Defect percentage
+- Temperature dan vibration sensors
+- Maintenance schedule tracking
+
+### Predictive Analytics
+- Risk scoring untuk setiap production line
+- Time-to-failure estimation
+- Maintenance recommendation berdasarkan historical data
+- Cost-benefit analysis untuk preventive vs reactive maintenance
+
+### Quality Improvement
+- Defect pattern analysis
+- Root cause identification
+- Process optimization suggestions
+- Quality metrics trending
+
+## Roadmap
+
+Future enhancements:
+- Integration dengan real IoT sensors
+- Machine learning models untuk anomaly detection
+- Historical data visualization dengan charts
+- Multi-language support
+- Export reports ke PDF/Excel
+- Integration dengan ERP systems
+
+## Contributing
+
+Project ini open untuk contributions. Untuk contribute:
+1. Fork repository
+2. Create feature branch
+3. Commit changes
+4. Push ke branch
+5. Open pull request
+
+## License
+
+MIT License - bebas digunakan untuk personal maupun commercial use.
+
+## Contact
+
+Nabil Najmudin - nabiil.najm266@gmail.com
+
+Project Link: https://github.com/nabiilNajm26/manufacturing-ai-assistant
