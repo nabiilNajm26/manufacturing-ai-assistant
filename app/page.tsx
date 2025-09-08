@@ -36,6 +36,7 @@ export default function Home() {
       const data = await response.json()
       setMessages(prev => [...prev, { role: 'assistant', content: data.response }])
     } catch (error) {
+      console.error('Chat error:', error)
       setMessages(prev => [...prev, { 
         role: 'assistant', 
         content: 'Maaf, terjadi kesalahan. Silakan coba lagi.' 
