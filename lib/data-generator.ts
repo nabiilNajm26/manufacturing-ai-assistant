@@ -1,10 +1,13 @@
 import { ProductionMetrics, ProductionLine, Anomaly, MaintenancePrediction } from '@/types/manufacturing'
+import { AnomalyDetector } from './anomaly-detector'
 
 export class ManufacturingDataGenerator {
   private static instance: ManufacturingDataGenerator
   private currentData: ProductionMetrics
+  private anomalyDetector: AnomalyDetector
 
   private constructor() {
+    this.anomalyDetector = new AnomalyDetector()
     this.currentData = this.generateInitialData()
   }
 
@@ -136,49 +139,87 @@ export class ManufacturingDataGenerator {
       line.efficiency = Math.round((line.output / line.targetOutput) * 100)
     })
 
+    // Update line status based on anomalies
+    this.currentData.lines.forEach(line => {
+      const lineAnomalies = this.anomalyDetector.detectAnomalies(line)
+      const criticalAnomalies = lineAnomalies.filter(a => a.severity === 'CRITICAL')
+      const highAnomalies = lineAnomalies.filter(a => a.severity === 'HIGH')
+      
+      if (criticalAnomalies.length > 0) {
+        line.status = 'CRITICAL'
+      } else if (highAnomalies.length > 0) {
+        line.status = 'WARNING'
+      } else if (lineAnomalies.length > 0) {
+        line.status = 'WARNING'
+      } else {
+        line.status = 'OPTIMAL'
+      }
+    })
+
     // Update overall metrics
     this.currentData.totalOutput = this.currentData.lines.reduce((sum, line) => sum + line.output, 0)
     this.currentData.overallEfficiency = Math.round(
       this.currentData.lines.reduce((sum, line) => sum + line.efficiency, 0) / this.currentData.lines.length
     )
     this.currentData.timestamp = now
-
-    // Update predictions based on current state
-    const lineBPrediction = this.currentData.predictions.find(p => p.lineId === 'line-b')
-    if (lineBPrediction) {
-      const lineBData = this.currentData.lines.find(l => l.id === 'line-b')
-      if (lineBData && lineBData.vibration > 2.9) {
-        lineBPrediction.riskScore = 0.95
-        lineBPrediction.nextMaintenance = 'IMMEDIATELY'
-        lineBPrediction.urgency = 'CRITICAL'
-        lineBPrediction.recommendation = 'STOP PRODUCTION - Critical vibration detected'
+    
+    // Detect all anomalies using the anomaly detector
+    this.currentData.anomalies = this.anomalyDetector.detectAllAnomalies(this.currentData.lines)
+    
+    // Update predictions based on risk scores
+    this.currentData.predictions = this.currentData.lines.map(line => {
+      const riskScore = this.anomalyDetector.calculateRiskScore(line)
+      const urgency = this.anomalyDetector.getMaintenanceUrgency(riskScore)
+      const recommendation = this.anomalyDetector.getMaintenanceRecommendation(line, riskScore)
+      
+      const daysSinceLastMaintenance = (Date.now() - line.lastMaintenance.getTime()) / (1000 * 60 * 60 * 24)
+      let nextMaintenance: string
+      
+      if (urgency === 'CRITICAL') {
+        nextMaintenance = 'SEGERA'
+      } else if (urgency === 'HIGH') {
+        nextMaintenance = '1-3 hari'
+      } else if (urgency === 'MEDIUM') {
+        nextMaintenance = '1-2 minggu'
+      } else {
+        const daysUntilNext = Math.max(0, 30 - daysSinceLastMaintenance)
+        nextMaintenance = daysUntilNext <= 5 ? `${Math.ceil(daysUntilNext)} hari` : `${Math.ceil(daysUntilNext / 7)} minggu`
       }
-    }
+      
+      return {
+        lineId: line.id,
+        nextMaintenance,
+        riskScore,
+        estimatedDowntime: urgency === 'CRITICAL' ? 8 : urgency === 'HIGH' ? 6 : 4,
+        recommendation,
+        urgency
+      }
+    })
   }
 
   public simulateMaintenanceComplete(lineId: string): void {
     const line = this.currentData.lines.find(l => l.id === lineId)
-    const prediction = this.currentData.predictions.find(p => p.lineId === lineId)
     
-    if (line && lineId === 'line-b') {
-      // Reset Line B to optimal state
+    if (!line) return
+    
+    // Reset line to optimal state
+    if (lineId === 'line-b') {
       line.vibration = 1.8
       line.temperature = 72
       line.output = 1000
       line.defectRate = 0.4
-      line.efficiency = 100
-      line.status = 'OPTIMAL'
-      line.lastMaintenance = new Date()
-      
-      // Remove anomalies for this line
-      this.currentData.anomalies = this.currentData.anomalies.filter(a => a.lineId !== lineId)
-      
-      if (prediction) {
-        prediction.riskScore = 0.2
-        prediction.nextMaintenance = '30 hari'
-        prediction.urgency = 'LOW'
-        prediction.recommendation = 'Maintenance completed successfully'
-      }
+    } else {
+      line.vibration = 2.0
+      line.temperature = 75
+      line.output = line.targetOutput
+      line.defectRate = 0.3
     }
+    
+    line.efficiency = Math.round((line.output / line.targetOutput) * 100)
+    line.status = 'OPTIMAL'
+    line.lastMaintenance = new Date()
+    
+    // Refresh anomalies and predictions after maintenance
+    this.updateRealTimeData()
   }
 }
