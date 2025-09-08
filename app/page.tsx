@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import ProductionDashboard from '@/components/ProductionDashboard'
 
 interface Message {
   role: 'user' | 'assistant'
@@ -129,26 +130,7 @@ export default function Home() {
           </div>
         </div>
 
-        <div className="mt-6 grid grid-cols-1 md:grid-cols-3 gap-4">
-          <div className="bg-white p-4 rounded-lg shadow">
-            <h3 className="font-semibold text-gray-800 mb-2">Predictive Maintenance</h3>
-            <p className="text-sm text-gray-600">
-              Analisis prediktif untuk jadwal maintenance optimal berdasarkan data sensor
-            </p>
-          </div>
-          <div className="bg-white p-4 rounded-lg shadow">
-            <h3 className="font-semibold text-gray-800 mb-2">Quality Control</h3>
-            <p className="text-sm text-gray-600">
-              Deteksi anomali dan analisis defect rate untuk meningkatkan kualitas produk
-            </p>
-          </div>
-          <div className="bg-white p-4 rounded-lg shadow">
-            <h3 className="font-semibold text-gray-800 mb-2">Production Analytics</h3>
-            <p className="text-sm text-gray-600">
-              Optimasi throughput dan efisiensi lini produksi dengan AI
-            </p>
-          </div>
-        </div>
+        <ProductionDashboard className="mt-6" />
       </div>
     </div>
   );
