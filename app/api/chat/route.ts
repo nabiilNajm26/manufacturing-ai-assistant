@@ -1,45 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
-
-const MANUFACTURING_DATA = {
-  production_lines: {
-    line_a: {
-      output: '1200 units/hour',
-      defect_rate: '0.3%',
-      last_maintenance: '2 minggu lalu',
-      temperature: '75°C (normal: 70-80°C)',
-      vibration: '2.1mm/s (warning threshold: 2.5mm/s)',
-      status: 'OPTIMAL'
-    },
-    line_b: {
-      output: '950 units/hour (di bawah target 1000)',
-      defect_rate: '1.2% (di atas threshold 1%)',
-      last_maintenance: '6 minggu lalu',
-      temperature: '85°C (warning: di atas normal)',
-      vibration: '2.8mm/s (CRITICAL: di atas threshold)',
-      status: 'PERLU MAINTENANCE'
-    }
-  },
-  quality_metrics: {
-    pass_rate: '98.5%',
-    common_defects: {
-      surface_scratches: '40%',
-      dimension_variance: '30%',
-      color_inconsistency: '30%'
-    }
-  },
-  predictive_maintenance: {
-    line_a: {
-      next_maintenance: '5 hari',
-      risk_score: 0.3,
-      recommendation: 'Jadwal maintenance rutin'
-    },
-    line_b: {
-      next_maintenance: 'SEGERA',
-      risk_score: 0.85,
-      recommendation: 'Maintenance darurat dalam 24 jam'
-    }
-  }
-}
+import { ManufacturingDataGenerator } from '@/lib/data-generator'
+import { manufacturingLLM } from '@/lib/langchain'
 
 function generateResponse(message: string): string {
   const lowerMessage = message.toLowerCase()
@@ -165,7 +126,23 @@ export async function POST(request: NextRequest) {
       )
     }
     
-    const response = generateResponse(message)
+    // Get current manufacturing data
+    const dataGenerator = ManufacturingDataGenerator.getInstance()
+    const productionData = dataGenerator.getCurrentMetrics()
+    
+    let response: string
+    
+    // Try LangChain first (if OpenAI key is available), fallback to rule-based
+    if (process.env.OPENAI_API_KEY && process.env.OPENAI_API_KEY !== 'demo-key') {
+      try {
+        response = await manufacturingLLM.analyzeProduction(message, productionData)
+      } catch (error) {
+        console.warn('LangChain failed, using fallback:', error)
+        response = generateResponse(message)
+      }
+    } else {
+      response = generateResponse(message)
+    }
     
     return NextResponse.json({ response })
   } catch (error) {
